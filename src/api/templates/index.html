@@ -1,0 +1,3443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIOS — Developer Web Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================================
+           GLOBAL DESIGN SYSTEM & SHARED CSS TOKENS
+           ======================================================== */
+        :root {
+            --bg-color: #0b1120;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b1120 75%);
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-hover: rgba(255, 255, 255, 0.04);
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text-color: #f8fafc;
+            --muted-color: #94a3b8;
+            --success-color: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --error-color: #ef4444;
+            --error-glow: rgba(239, 68, 68, 0.2);
+            --warning-color: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* --- THEME 1: AIOS CLASSIC (Default) --- */
+        body.tpl-classic {
+            --bg-color: #0b1120;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b1120 75%);
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-hover: rgba(255, 255, 255, 0.04);
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text-color: #f8fafc;
+            --muted-color: #94a3b8;
+            --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- THEME 2: AIOS FUTURISTIC --- */
+        body.tpl-futuristic {
+            --bg-color: #030712;
+            --bg-gradient: radial-gradient(circle at 50% -20%, #1e1b4b 0%, #030712 70%);
+            --surface-color: rgba(17, 24, 39, 0.65);
+            --surface-border: rgba(99, 102, 241, 0.25);
+            --surface-hover: rgba(99, 102, 241, 0.08);
+            --accent-color: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --text-color: #f3f4f6;
+            --muted-color: #9ca3af;
+            --card-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+        }
+        body.tpl-futuristic .card,
+        body.tpl-futuristic .drawer-card,
+        body.tpl-futuristic .modal-card {
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 1px rgba(99, 102, 241, 0.35);
+        }
+        body.tpl-futuristic .logo-section h1 {
+            background: linear-gradient(135deg, #c084fc, #6366f1, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        /* --- THEME 3: AIOS MINIMAL --- */
+        body.tpl-minimal {
+            --bg-color: #f8fafc;
+            --bg-gradient: none;
+            --surface-color: #ffffff;
+            --surface-border: #e2e8f0;
+            --surface-hover: #f1f5f9;
+            --accent-color: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.15);
+            --text-color: #0f172a;
+            --muted-color: #64748b;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        body.tpl-minimal nav {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.tpl-minimal .logo-section h1 {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body.tpl-minimal .status-pill {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #e2e8f0;
+        }
+        body.tpl-minimal aside {
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+        }
+        body.tpl-minimal .nav-links a {
+            color: #475569;
+        }
+        body.tpl-minimal .nav-links li.active a {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        body.tpl-minimal .card,
+        body.tpl-minimal .drawer-card,
+        body.tpl-minimal .modal-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--card-shadow);
+        }
+        body.tpl-minimal .aios-table th {
+            background: #f8fafc;
+            color: #475569;
+            border-color: #e2e8f0;
+        }
+        body.tpl-minimal .aios-table td {
+            border-color: #f1f5f9;
+            color: #1e293b;
+        }
+        body.tpl-minimal .aios-table tr:hover td {
+            background: #f8fafc;
+        }
+        body.tpl-minimal input,
+        body.tpl-minimal select,
+        body.tpl-minimal textarea {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.tpl-minimal .btn-secondary {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+        body.tpl-minimal .empty-state,
+        body.tpl-minimal .info-panel {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #334155;
+        }
+
+        /* --- THEME 4: AIOS COMMAND CENTER --- */
+        body.tpl-command-center {
+            --bg-color: #06090e;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #0d1520 0%, #06090e 80%);
+            --surface-color: #0d1117;
+            --surface-border: #21262d;
+            --surface-hover: #161b22;
+            --accent-color: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.25);
+            --text-color: #e6edf3;
+            --muted-color: #7d8590;
+            --card-shadow: inset 0 0 0 1px #21262d;
+        }
+        body.tpl-command-center .logo-section h1 {
+            font-family: var(--font-mono);
+            letter-spacing: 0.25em;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body.tpl-command-center .card,
+        body.tpl-command-center .drawer-card,
+        body.tpl-command-center .modal-card {
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background: #0d1117;
+        }
+        body.tpl-command-center .hud-telemetry-banner {
+            display: grid !important;
+        }
+
+        /* --- THEME 5: AIOS WORKSPACE --- */
+        body.tpl-workspace {
+            --bg-color: #11141d;
+            --bg-gradient: radial-gradient(circle at 10% 20%, #1e2638 0%, #11141d 80%);
+            --surface-color: #171d29;
+            --surface-border: #263145;
+            --surface-hover: #1f2737;
+            --accent-color: #0ea5e9;
+            --accent-glow: rgba(14, 165, 233, 0.25);
+            --text-color: #f1f5f9;
+            --muted-color: #94a3b8;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+        body.tpl-workspace .workspace-quick-actions {
+            display: flex !important;
+        }
+
+        /* ========================================================
+           SHARED LAYOUT & BASE STRUCTURE
+           ======================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Top Navbar */
+        nav {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--surface-border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            background: linear-gradient(135deg, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .logo-section p {
+            font-size: 0.65rem;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            margin-top: 0.15rem;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .system-status {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--surface-border);
+            padding: 0.35rem 0.8rem;
+            border-radius: 9999px;
+            color: var(--text-color);
+        }
+
+        .status-pill.online {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--success-color);
+        }
+
+        .status-pill.offline {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger-color);
+        }
+
+        .status-pill.offline .dot {
+            background-color: var(--danger-color);
+            box-shadow: 0 0 10px var(--danger-color);
+            animation: none;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .btn-template-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid var(--surface-border);
+            color: var(--text-color);
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-template-pill:hover {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+        .template-pill-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            color: var(--muted-color);
+        }
+
+        /* Layout Container */
+        .layout-container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 68px);
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        aside {
+            background: var(--surface-color);
+            border-right: 1px solid var(--surface-border);
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            list-style: none;
+        }
+
+        .nav-links li a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.9rem;
+            color: var(--muted-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.15s ease-in-out;
+            border: 1px solid transparent;
+        }
+
+        .nav-links li.active a,
+        .nav-links li a:hover {
+            color: var(--text-color);
+            background: var(--surface-hover);
+            border-color: var(--surface-border);
+        }
+
+        .nav-links li.active a {
+            border-color: var(--accent-color);
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--accent-color);
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--surface-border);
+            margin: 0.8rem 0;
+            list-style: none;
+        }
+
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--surface-border);
+            font-size: 0.7rem;
+            color: var(--muted-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        /* Main Workspace Container */
+        main {
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Top Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--surface-border);
+            margin-bottom: 0.5rem;
+        }
+        .breadcrumb-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .page-breadcrumb {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+        }
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-color);
+            letter-spacing: -0.02em;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        /* Page View Visibility */
+        .page-view {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.15s ease-in-out;
+        }
+        .page-view.hidden {
+            display: none !important;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========================================================
+           SHARED UI COMPONENTS: CARDS, TABLES, BUTTONS, BADGES
+           ======================================================== */
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.8rem;
+            color: var(--muted-color);
+            margin-top: 0.2rem;
+        }
+
+        /* Buttons */
+        button {
+            font-family: var(--font-family);
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, var(--accent-color));
+            color: #ffffff;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px var(--accent-glow);
+        }
+        .btn-primary:active:not(:disabled),
+        .btn-secondary:active:not(:disabled),
+        .btn-danger:active:not(:disabled),
+        .filter-pill:active,
+        .btn-template-pill:active {
+            transform: scale(0.98);
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+            border: 1px solid var(--surface-border);
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--surface-hover);
+            border-color: var(--accent-color);
+        }
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: var(--error-color);
+        }
+        .btn-danger:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem !important;
+            font-size: 0.75rem !important;
+            border-radius: 6px !important;
+        }
+
+        /* Filter Toolbar */
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .filter-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--surface-border);
+            color: var(--muted-color);
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .filter-pill:hover,
+        .filter-pill.active {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-input {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--surface-border);
+            color: var(--text-color);
+            padding: 0.5rem 1rem 0.5rem 2.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            width: 260px;
+            transition: all 0.2s ease;
+        }
+        .search-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--muted-color);
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--surface-border);
+        }
+        .aios-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+        .aios-table th {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--muted-color);
+            padding: 0.85rem 1rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+        .aios-table td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--surface-border);
+            color: var(--text-color);
+            vertical-align: middle;
+        }
+        .aios-table tr:last-child td {
+            border-bottom: none;
+        }
+        .aios-table tr:hover td {
+            background: var(--surface-hover);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .badge-low {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+        .badge-med {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid var(--warning-color);
+            color: var(--warning-color);
+        }
+        .badge-high {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+        }
+        .badge-crit {
+            background: rgba(239, 68, 68, 0.25);
+            border: 1px solid #ff0055;
+            color: #ff4d6d;
+        }
+        .badge-info {
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+        .badge-neutral {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--muted-color);
+        }
+
+        /* Empty States */
+        .empty-state {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--muted-color);
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            border: 1px dashed var(--surface-border);
+        }
+        .empty-icon {
+            font-size: 2.2rem;
+            opacity: 0.7;
+        }
+        .empty-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        .empty-desc {
+            font-size: 0.85rem;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        /* Drawers & Modals */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(3, 7, 18, 0.75);
+            backdrop-filter: blur(12px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            animation: fadeIn 0.15s ease;
+        }
+        .drawer-overlay.hidden {
+            display: none !important;
+        }
+        .drawer-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 750px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+        .drawer-header {
+            padding: 1.25rem 1.75rem;
+            border-bottom: 1px solid var(--surface-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-header h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--muted-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+        }
+        .drawer-close:hover {
+            color: var(--text-color);
+            background: var(--surface-hover);
+        }
+        .drawer-body {
+            padding: 1.75rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .drawer-footer {
+            padding: 1rem 1.75rem;
+            border-top: 1px solid var(--surface-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-input, .form-textarea, .form-select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--surface-border);
+            color: var(--text-color);
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            color: #f8fafc;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            animation: slideInUp 0.2s ease;
+            pointer-events: auto;
+        }
+        .toast-success {
+            border-left: 4px solid var(--success-color);
+        }
+        .toast-error {
+            border-left: 4px solid var(--error-color);
+        }
+        .toast-info {
+            border-left: 4px solid var(--accent-color);
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Floating Preview Banner */
+        .preview-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 0.65rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .preview-banner.hidden {
+            display: none !important;
+        }
+        .preview-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.85rem;
+            color: #f8fafc;
+        }
+        .preview-pulse {
+            color: #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* HUD Telemetry Banner */
+        .hud-telemetry-banner {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .hud-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .hud-card-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+            font-family: var(--font-mono);
+        }
+        .hud-card-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--accent-color);
+        }
+        .hud-card-meta {
+            font-size: 0.7rem;
+            color: var(--muted-color);
+            font-family: var(--font-mono);
+        }
+
+        /* Workspace Quick Actions */
+        .workspace-quick-actions {
+            display: none;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            padding: 0.8rem 1rem;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            align-items: center;
+        }
+        .workspace-quick-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            margin-right: 0.5rem;
+        }
+        .quick-action-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--surface-border);
+            color: var(--text-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .quick-action-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Overview Page Grid */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .metric-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .metric-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--muted-color);
+            text-transform: uppercase;
+        }
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-color);
+            font-family: var(--font-mono);
+        }
+
+        /* Agent Cards Grid */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .agent-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .agent-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .agent-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .agent-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+        .agent-id {
+            font-size: 0.75rem;
+            color: var(--muted-color);
+            font-family: var(--font-mono);
+        }
+        .capabilities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .capability-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--muted-color);
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+        }
+
+        /* Template Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .template-card {
+            background: var(--surface-color);
+            border: 2px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .template-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .template-card.active-template {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.04);
+        }
+        .template-card-badge {
+            position: absolute;
+            top: 0.85rem;
+            right: 0.85rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .badge-active {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+        .badge-tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--surface-border);
+            color: var(--muted-color);
+        }
+        .template-mockup {
+            height: 90px;
+            background: rgba(3, 7, 18, 0.4);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.4rem;
+            overflow: hidden;
+        }
+        .mockup-sidebar {
+            width: 25%;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+        }
+        .mockup-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .mockup-header {
+            height: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+        }
+        .mockup-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.35rem;
+        }
+        .mockup-box {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+            border: 1px dashed rgba(255, 255, 255, 0.05);
+        }
+
+        /* Step Card inside Plan Inspector */
+        .step-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .step-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .step-tool {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-color);
+        }
+        .step-args {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            color: #d1d5db;
+        }
+        .step-result {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 0.5rem 0.65rem;
+            border-radius: 6px;
+            color: #6ee7b7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 960px) {
+            nav {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                padding: 0.85rem 1rem;
+            }
+            .nav-controls {
+                flex-wrap: wrap;
+                gap: 0.65rem;
+            }
+            .system-status {
+                flex-wrap: wrap;
+            }
+            .layout-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: calc(100dvh - 68px);
+                overflow: visible;
+            }
+            aside {
+                border-right: none;
+                border-bottom: 1px solid var(--surface-border);
+                padding: 1rem;
+            }
+            main {
+                padding: 1rem;
+            }
+            .page-header {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+            .hud-telemetry-banner {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .hud-telemetry-banner,
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-box,
+            .search-input {
+                width: 100%;
+            }
+            .drawer-overlay {
+                padding: 0.75rem;
+            }
+            #toast-container {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        /* Accessibility, Focus States, Tabular Data & Reduced Motion */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .skip-link {
+            position: absolute;
+            top: -48px;
+            left: 1rem;
+            z-index: 2000;
+            background: var(--accent-color);
+            color: #ffffff;
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: top 0.15s ease;
+        }
+        .skip-link:focus {
+            top: 0.75rem;
+        }
+        :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+        .metric-value,
+        .hud-card-value,
+        .aios-table td {
+            font-variant-numeric: tabular-nums;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="tpl-classic">
+    <a href="#app-main" class="skip-link">Skip to main content</a>
+
+    <!-- Floating Preview Banner -->
+    <div id="preview-banner" class="preview-banner hidden">
+        <div class="preview-banner-content">
+            <span class="preview-pulse">●</span>
+            <span>Previewing Theme: <strong id="preview-template-name">AIOS Classic</strong></span>
+            <span style="color: var(--muted-color); font-size: 0.75rem;">— Testing across all pages (not yet applied)</span>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn-primary btn-sm" id="btn-preview-apply">Apply Theme</button>
+            <button class="btn-secondary btn-sm" id="btn-preview-cancel">Exit Preview</button>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav aria-label="Primary header">
+        <div class="logo-section">
+            <h1>AIOS</h1>
+            <p>AI-Native Windows Operating Environment</p>
+        </div>
+        <div class="nav-controls">
+            <div class="system-status">
+                <div class="status-pill online" id="nav-system-status-pill" role="status" aria-live="polite" aria-atomic="true">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span id="nav-system-status-text">SYSTEM ONLINE</span>
+                </div>
+                <div class="status-pill">
+                    <span id="nav-agent-count">AGENTS 3</span>
+                </div>
+                <div class="status-pill">
+                    <span>SECURITY ACTIVE</span>
+                </div>
+            </div>
+            <button id="btn-open-templates-nav" class="btn-template-pill" title="Appearance & Dashboard Themes" aria-haspopup="dialog">
+                <span aria-hidden="true">🎨</span>
+                <span id="nav-active-template-label">Classic</span>
+                <span class="template-pill-tag">THEME</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Application Shell -->
+    <div class="layout-container">
+        <!-- Sidebar Navigation -->
+        <aside aria-label="Primary navigation">
+            <ul class="nav-links">
+                <li data-page="/" class="active"><a href="/" class="nav-item" aria-current="page"><span aria-hidden="true">🏠</span> Overview</a></li>
+                <li data-page="/agents"><a href="/agents" class="nav-item"><span aria-hidden="true">🤖</span> Agents</a></li>
+                <li data-page="/memory"><a href="/memory" class="nav-item"><span aria-hidden="true">🧠</span> Memory</a></li>
+                <li data-page="/plans"><a href="/plans" class="nav-item"><span aria-hidden="true">📋</span> Plans</a></li>
+                <li data-page="/activity"><a href="/activity" class="nav-item"><span aria-hidden="true">⚡</span> Activity</a></li>
+                <li data-page="/security"><a href="/security" class="nav-item"><span aria-hidden="true">🛡️</span> Security</a></li>
+                <li class="nav-divider" aria-hidden="true"></li>
+                <li data-page="/settings/appearance" class="nav-link-highlight"><a href="/settings/appearance" id="nav-link-templates" class="nav-item"><span aria-hidden="true">🎨</span> Appearance</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div>AIOS Core v0.9.0</div>
+                <div>Invariant: LLM proposes, security decides</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="app-main" tabindex="-1">
+            <!-- Dynamic Page Header -->
+            <div class="page-header">
+                <div class="breadcrumb-section">
+                    <div class="page-breadcrumb">AIOS / <span id="hdr-breadcrumb">Overview</span></div>
+                    <h2 class="page-title" id="hdr-title">Overview</h2>
+                </div>
+                <div class="header-actions" id="hdr-actions">
+                    <!-- Injected per page -->
+                </div>
+            </div>
+
+            <!-- Command Center HUD (Enabled in Command Center Theme) -->
+            <div class="hud-telemetry-banner" id="hud-telemetry-banner">
+                <div class="hud-card">
+                    <div class="hud-card-label">CPU LOAD</div>
+                    <div class="hud-card-value" id="hud-cpu">-</div>
+                    <div class="hud-card-meta">PHYSICAL / VIRTUAL CORES</div>
+                </div>
+                <div class="hud-card">
+                    <div class="hud-card-label">RAM USAGE</div>
+                    <div class="hud-card-value" id="hud-mem">-</div>
+                    <div class="hud-card-meta">SYSTEM MEMORY POOL</div>
+                </div>
+                <div class="hud-card">
+                    <div class="hud-card-label">DISK USAGE</div>
+                    <div class="hud-card-value" id="hud-disk">-</div>
+                    <div class="hud-card-meta">APPROVED_WORKSPACE</div>
+                </div>
+                <div class="hud-card">
+                    <div class="hud-card-label">NETWORK HUD</div>
+                    <div class="hud-card-value" id="hud-net" style="font-size: 1.1rem; color: #38bdf8;">ONLINE</div>
+                    <div class="hud-card-meta">ACTIVE INTERFACES</div>
+                </div>
+            </div>
+
+            <!-- Workspace Quick Actions Bar (Enabled in Workspace Theme) -->
+            <div class="workspace-quick-actions" id="workspace-quick-actions">
+                <span class="workspace-quick-title">⚡ Studio Quick Actions:</span>
+                <button class="quick-action-btn" id="qa-calc">📁 Demo Project</button>
+                <button class="quick-action-btn" id="qa-telemetry">📊 Refresh Telemetry</button>
+                <button class="quick-action-btn" id="qa-services">⚙️ Active Services</button>
+                <button class="quick-action-btn" id="qa-activity">📜 Event Audit</button>
+            </div>
+
+            <!-- ==========================================
+                 PAGE 1: OVERVIEW (Route: /)
+                 ========================================== -->
+            <section id="page-overview" class="page-view">
+                <div class="overview-grid">
+                    <!-- Left Column: Task Creator & Recent Plans -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Task Creator Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">✨ Natural Language Task Planner</h3>
+                                    <p class="card-subtitle">AI-Native prompt synthesis with strict plan validation and approval gates.</p>
+                                </div>
+                                <span class="badge badge-info">v0.9.0</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="query-input" class="sr-only">Task objective</label>
+                                <textarea id="query-input" class="form-textarea" placeholder="Describe your objective (e.g., 'Create a project called CalculatorDemo and write tests')..."></textarea>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="font-size: 0.75rem; color: var(--muted-color);">
+                                    Active Router: <strong style="color: var(--accent-color);">Unified Multi-Agent</strong>
+                                </div>
+                                <button class="btn-primary" id="btn-submit-task">
+                                    <span aria-hidden="true">🚀</span> Generate Plan
+                                </button>
+                            </div>
+                            <div id="overview-task-result" class="hidden" role="status" aria-live="polite" aria-atomic="true" style="margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 8px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--surface-border);">
+                                <div id="overview-task-result-meta" style="font-size: 0.72rem; color: var(--muted-color); margin-bottom: 0.35rem;"></div>
+                                <div id="overview-task-result-body" style="font-size: 0.9rem; color: var(--text-color); white-space: pre-wrap;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Pending Approvals & Recent Plans -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📋 Pending Approvals & Recent Plans</h3>
+                                <a href="/plans" class="nav-item btn-secondary btn-sm">View All Plans</a>
+                            </div>
+                            <div id="overview-plans-container">
+                                <!-- Populated dynamically -->
+                                <div class="empty-state">
+                                    <div class="empty-icon">⏳</div>
+                                    <div class="empty-title">Loading recent plans...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: System Telemetry & Quick Links -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Telemetry Summary Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📊 Live System Telemetry</h3>
+                                <button class="btn-secondary btn-sm" id="btn-refresh-overview-telemetry">🔄 Refresh</button>
+                            </div>
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <span class="metric-label">CPU Load</span>
+                                    <span class="metric-value" id="ov-cpu-val">-</span>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-label">Memory</span>
+                                    <span class="metric-value" id="ov-mem-val">-</span>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-label">Disk Pool</span>
+                                    <span class="metric-value" id="ov-disk-val">-</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--muted-color); border-top: 1px solid var(--surface-border); padding-top: 0.75rem;">
+                                OS Status: <strong style="color: var(--success-color);">Operational</strong> • Containment: <strong>Workspace Jailed</strong>
+                            </div>
+                        </div>
+
+                        <!-- Quick Navigation Hub -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">⚡ Navigation Hub</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <a href="/agents" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>🤖</span> Browse AI Agents & Capabilities
+                                </a>
+                                <a href="/memory" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>🧠</span> Manage Context Memory Records
+                                </a>
+                                <a href="/plans" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>📋</span> Execution Plans & Approval Queue
+                                </a>
+                                <a href="/activity" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>⚡</span> System Audit & Event Logs
+                                </a>
+                                <a href="/security" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>🛡️</span> Security Policy & Bounds
+                                </a>
+                                <a href="/settings/appearance" class="nav-item btn-secondary" style="justify-content: flex-start;">
+                                    <span>🎨</span> Appearance & 5 Themes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 2: AGENTS (Route: /agents)
+                 ========================================== -->
+            <section id="page-agents" class="page-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🤖 Registered AI Agents</h3>
+                            <p class="card-subtitle">Specialized autonomous agents operating under the AIOS Supervisor.</p>
+                        </div>
+                        <button class="btn-secondary btn-sm" id="btn-refresh-agents">🔄 Refresh Agents</button>
+                    </div>
+                    <div class="agents-grid" id="agents-grid">
+                        <!-- Rendered safely via DOM -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 3: MEMORY (Route: /memory)
+                 ========================================== -->
+            <section id="page-memory" class="page-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🧠 Persistent Memory & Context Service</h3>
+                            <p class="card-subtitle">Browse, search, and manage project context memory with budget containment.</p>
+                        </div>
+                        <button class="btn-primary btn-sm" id="btn-open-new-memory"><span>+</span> New Memory Item</button>
+                    </div>
+
+                    <!-- Memory Filters & Search -->
+                    <div class="filter-bar">
+                        <div class="filter-group" id="memory-type-filters">
+                            <button class="filter-pill active" data-type="ALL">All Types</button>
+                            <button class="filter-pill" data-type="USER_PREFERENCE">Preferences</button>
+                            <button class="filter-pill" data-type="PROJECT_CONTEXT">Context</button>
+                            <button class="filter-pill" data-type="TASK_HISTORY">History</button>
+                            <button class="filter-pill" data-type="FACT">Facts</button>
+                        </div>
+                        <div class="search-box">
+                            <span class="search-icon" aria-hidden="true">🔍</span>
+                            <label for="memory-search-input" class="sr-only">Search memory records</label>
+                            <input type="text" id="memory-search-input" class="search-input" placeholder="Search memory records..." aria-label="Search memory records">
+                        </div>
+                    </div>
+
+                    <!-- Memory Records Table -->
+                    <div class="table-responsive">
+                        <table class="aios-table">
+                            <thead>
+                                <tr>
+                                    <th>Memory ID</th>
+                                    <th>Type</th>
+                                    <th>Content Snippet</th>
+                                    <th>Source</th>
+                                    <th>Timestamp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memory-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 4: PLANS (Route: /plans)
+                 ========================================== -->
+            <section id="page-plans" class="page-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">📋 Task Execution Plans</h3>
+                            <p class="card-subtitle">Governed lifecycle plans: validation, approval requirements, and controlled execution.</p>
+                        </div>
+                        <button class="btn-secondary btn-sm" id="btn-refresh-plans">🔄 Refresh Plans</button>
+                    </div>
+
+                    <!-- Status Filters -->
+                    <div class="filter-bar">
+                        <div class="filter-group" id="plan-status-filters">
+                            <button class="filter-pill active" data-status="ALL">All Plans</button>
+                            <button class="filter-pill" data-status="AWAITING_APPROVAL">Awaiting Approval</button>
+                            <button class="filter-pill" data-status="APPROVED">Approved</button>
+                            <button class="filter-pill" data-status="COMPLETED">Completed</button>
+                            <button class="filter-pill" data-status="FAILED">Failed</button>
+                            <button class="filter-pill" data-status="CANCELLED">Cancelled</button>
+                        </div>
+                    </div>
+
+                    <!-- Plans Table -->
+                    <div class="table-responsive">
+                        <table class="aios-table">
+                            <thead>
+                                <tr>
+                                    <th>Plan ID</th>
+                                    <th>Objective</th>
+                                    <th>Risk Level</th>
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plans-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 5: ACTIVITY (Route: /activity)
+                 ========================================== -->
+            <section id="page-activity" class="page-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">⚡ System & Agent Activity Stream</h3>
+                            <p class="card-subtitle">Real-time structured event trail for tasks, agent selection, and tool execution.</p>
+                        </div>
+                        <button class="btn-secondary btn-sm" id="btn-refresh-activity">🔄 Refresh Activity</button>
+                    </div>
+
+                    <!-- Activity Filter -->
+                    <div class="filter-bar">
+                        <div class="filter-group" id="activity-type-filters">
+                            <button class="filter-pill active" data-event="ALL">All Events</button>
+                            <button class="filter-pill" data-event="AGENT_SELECTED">Agent Selected</button>
+                            <button class="filter-pill" data-event="STEP_COMPLETED">Step Completed</button>
+                            <button class="filter-pill" data-event="PLAN_CREATED">Plan Created</button>
+                        </div>
+                    </div>
+
+                    <!-- Events Table -->
+                    <div class="table-responsive">
+                        <table class="aios-table">
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Event Type</th>
+                                    <th>Timestamp</th>
+                                    <th>Details / Metadata</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 6: SECURITY (Route: /security)
+                 ========================================== -->
+            <section id="page-security" class="page-view hidden">
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Posture Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🛡️ Security Posture & Policy Engine</h3>
+                                <p class="card-subtitle">Deterministic invariant enforcement: <em>LLM proposes, security decides</em>.</p>
+                            </div>
+                            <span class="badge badge-low">POLICIES ENFORCED</span>
+                        </div>
+                        <div class="metrics-grid" id="security-posture-grid">
+                            <div class="metric-card">
+                                <span class="metric-label">Max Allowed Risk</span>
+                                <span class="metric-value" id="sec-max-risk" style="color: var(--warning-color);">HIGH</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Approval Gate</span>
+                                <span class="metric-value" id="sec-approval-gate" style="color: var(--accent-color);">ENFORCED</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Workspace Containment</span>
+                                <span class="metric-value" id="sec-containment" style="color: var(--success-color);">JAILED</span>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--muted-color); line-height: 1.5;">
+                            All mutating actions (file creation, modification, deletion) are constrained strictly within the designated workspace boundary. Path traversal (<code>..</code>), drive-relative roots, alternate data streams (ADS), and shell bypasses are rejected before execution.
+                        </div>
+                    </div>
+
+                    <!-- Monitored Tools List -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">⚙️ Governed Tools & Risk Classification</h3>
+                            <span class="badge badge-neutral" id="sec-tools-count">24 TOOLS</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="aios-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tool Name</th>
+                                        <th>Risk Rating</th>
+                                        <th>Approval Required</th>
+                                        <th>State Mutation</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="security-tools-table">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Security Audit Stream -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📜 Security Audit Log</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="aios-table">
+                                <thead>
+                                    <tr>
+                                        <th>Event ID</th>
+                                        <th>Event Type</th>
+                                        <th>Timestamp</th>
+                                        <th>Sanitized Context</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="security-audit-table">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGE 7: APPEARANCE / TEMPLATES (Route: /settings/appearance)
+                 ========================================== -->
+            <section id="page-settings-appearance" class="page-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🎨 Appearance & Dashboard Themes</h3>
+                            <p class="card-subtitle">Select, preview, and apply custom design themes across all application pages.</p>
+                        </div>
+                        <button class="btn-secondary btn-sm" id="btn-page-reset-theme">Reset to Default (Classic)</button>
+                    </div>
+
+                    <div class="gallery-grid" id="page-gallery-grid">
+                        <!-- Populated safely via DOM -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         INSPECTORS & MODALS (SAFE DOM APIS)
+         ========================================== -->
+    <!-- Plan Details Inspector Drawer -->
+    <div id="plan-detail-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-plan-id">
+        <div class="drawer-card">
+            <div class="drawer-header">
+                <div>
+                    <h3 id="drawer-plan-id">Plan Details</h3>
+                    <div id="drawer-plan-objective" style="font-size: 0.85rem; color: var(--muted-color); margin-top: 0.2rem;"></div>
+                </div>
+                <button class="drawer-close" id="btn-close-plan-drawer" aria-label="Close plan details">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <div>Status: <span id="drawer-plan-status" class="badge">AWAITING_APPROVAL</span></div>
+                    <div>Risk: <span id="drawer-plan-risk" class="badge">MEDIUM</span></div>
+                </div>
+
+                <div id="drawer-execution-live" class="info-panel hidden" role="status" aria-live="polite" aria-atomic="true" style="padding: 0.75rem 0.9rem; border-radius: 8px; border: 1px solid var(--surface-border); background: rgba(0, 0, 0, 0.25); font-size: 0.82rem; white-space: pre-wrap;"></div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-color); margin-top: 0.5rem;">Proposed Execution Steps:</h4>
+                <div id="drawer-plan-steps" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <!-- Steps populated safely -->
+                </div>
+
+                <div id="drawer-plan-error" class="info-panel hidden" style="border-left: 4px solid var(--error-color); padding: 0.75rem;"></div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn-secondary btn-sm" id="btn-drawer-reject" style="color: #fca5a5;">Reject Plan</button>
+                <button class="btn-primary btn-sm" id="btn-drawer-approve">Approve Plan</button>
+                <button class="btn-primary btn-sm" id="btn-drawer-execute" style="background: linear-gradient(135deg, #059669, #10b981);">Execute Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Memory Item Modal -->
+    <div id="memory-create-modal" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="memory-modal-title">
+        <div class="drawer-card" style="max-width: 550px;">
+            <div class="drawer-header">
+                <h3 id="memory-modal-title">Add Memory Record</h3>
+                <button class="drawer-close" id="btn-close-memory-modal" aria-label="Close memory dialog">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <div class="form-group">
+                    <label class="form-label" for="new-memory-type">Memory Type</label>
+                    <select id="new-memory-type" class="form-select">
+                        <option value="PROJECT_CONTEXT">Project Context</option>
+                        <option value="USER_PREFERENCE">User Preference</option>
+                        <option value="TASK_HISTORY">Task History</option>
+                        <option value="FACT">Fact</option>
+                        <option value="SESSION_CONTEXT">Session Context</option>
+                        <option value="SYSTEM_METADATA">System Metadata</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new-memory-content">Content</label>
+                    <textarea id="new-memory-content" class="form-textarea" placeholder="Enter context memory text to retain for future planning..."></textarea>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn-secondary btn-sm" id="btn-cancel-memory">Cancel</button>
+                <button class="btn-primary btn-sm" id="btn-save-memory">Save Memory Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Gallery Quick Modal (From Nav Pill) -->
+    <div id="template-gallery-modal" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+        <div class="drawer-card" style="max-width: 980px;">
+            <div class="drawer-header">
+                <div>
+                    <h3 id="gallery-modal-title">Appearance & Dashboard Themes</h3>
+                    <p style="font-size: 0.8rem; color: var(--muted-color); margin-top: 0.2rem;">Select and preview themes across the entire multi-page application.</p>
+                </div>
+                <button class="drawer-close" id="btn-close-gallery" aria-label="Close theme gallery">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <div class="gallery-grid" id="gallery-grid">
+                    <!-- Populated safely via DOM -->
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn-secondary btn-sm" id="btn-reset-default">Reset to Default (Classic)</button>
+                <button class="btn-primary btn-sm" id="btn-close-gallery-footer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Details Inspector Drawer -->
+    <div id="agent-detail-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="agent-drawer-name">
+        <div class="drawer-card" style="max-width: 600px;">
+            <div class="drawer-header">
+                <div>
+                    <h3 id="agent-drawer-name">Agent Inspector</h3>
+                    <div id="agent-drawer-id" style="font-size: 0.75rem; color: var(--muted-color); font-family: var(--font-mono);"></div>
+                </div>
+                <button class="drawer-close" id="btn-close-agent-drawer" aria-label="Close agent details">&times;</button>
+            </div>
+            <div class="drawer-body">
+                <p id="agent-drawer-desc" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-color);"></p>
+                <div>
+                    <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--muted-color); margin-bottom: 0.4rem;">Capabilities:</h4>
+                    <div id="agent-drawer-capabilities" class="capabilities-list"></div>
+                </div>
+                <div>
+                    <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--muted-color); margin-bottom: 0.4rem;">Allowed Task Categories:</h4>
+                    <div id="agent-drawer-categories" class="capabilities-list"></div>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn-primary btn-sm" id="btn-close-agent-drawer-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ========================================================
+         JAVASCRIPT APPLICATION CORE (ROUTING, THEMES, DATA)
+         ======================================================== -->
+    <script>
+        /* --- 1. Toast Notification Service & Accessible Modal Manager --- */
+        let activeDialogOverlay = null;
+        let lastDialogOpener = null;
+
+        function getDialogFocusableElements(container) {
+            return Array.from(
+                container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+            ).filter(el => el.offsetParent !== null);
+        }
+
+        function openModalDialog(overlay) {
+            if (!overlay) return;
+            const wasHidden = overlay.classList.contains('hidden');
+            if (wasHidden) {
+                lastDialogOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            }
+            overlay.classList.remove('hidden');
+            activeDialogOverlay = overlay;
+            if (wasHidden) {
+                const focusables = getDialogFocusableElements(overlay);
+                if (focusables.length > 0) focusables[0].focus();
+            }
+        }
+
+        function closeModalDialog(overlay) {
+            const target = overlay || activeDialogOverlay;
+            if (!target) return;
+            target.classList.add('hidden');
+            if (activeDialogOverlay === target) activeDialogOverlay = null;
+            if (lastDialogOpener && document.contains(lastDialogOpener)) {
+                lastDialogOpener.focus();
+            }
+            lastDialogOpener = null;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!activeDialogOverlay) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeModalDialog(activeDialogOverlay);
+                return;
+            }
+            if (e.key === 'Tab') {
+                const focusables = getDialogFocusableElements(activeDialogOverlay);
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = document.createElement('span');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️';
+            toast.appendChild(icon);
+
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = message;
+            toast.appendChild(msgSpan);
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /* --- 2. Five Themes & Appearance System --- */
+        const TEMPLATES = [
+            {
+                id: 'classic',
+                name: 'AIOS Classic',
+                badge: 'Professional OS',
+                tag: 'Default',
+                desc: 'Clean operating-system interface with neutral slate palette, compact spacing, and balanced information density.',
+                theme: 'dark'
+            },
+            {
+                id: 'futuristic',
+                name: 'AIOS Futuristic',
+                badge: 'AI-Native',
+                tag: 'Cyber Glow',
+                desc: 'Modern AI environment with deep space tones, subtle cyan/violet glows, glassmorphism cards, and agent status halos.',
+                theme: 'dark'
+            },
+            {
+                id: 'minimal',
+                name: 'AIOS Minimal',
+                badge: 'High Contrast',
+                tag: 'Light Mode',
+                desc: 'Crisp light interface with generous whitespace, crisp hairline borders, and distraction-free task execution.',
+                theme: 'light'
+            },
+            {
+                id: 'command-center',
+                name: 'AIOS Command Center',
+                badge: 'High-Density NOC',
+                tag: 'Technical',
+                desc: 'Information-dense operations layout with top-level hardware telemetry HUD, monospace data tables, and live event stream.',
+                theme: 'dark'
+            },
+            {
+                id: 'workspace',
+                name: 'AIOS Workspace',
+                badge: 'Productivity Studio',
+                tag: 'Workbench',
+                desc: 'Studio layout with one-click quick action presets, expanded objective drafting canvas, and modular dock widgets.',
+                theme: 'dark'
+            }
+        ];
+
+        let activeTemplate = 'classic';
+        let previewingTemplate = null;
+
+        const elPreviewBanner = document.getElementById('preview-banner');
+        const elPreviewName = document.getElementById('preview-template-name');
+        const elNavActiveLabel = document.getElementById('nav-active-template-label');
+        const elGalleryModal = document.getElementById('template-gallery-modal');
+
+        function renderGalleryCards(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.textContent = '';
+
+            TEMPLATES.forEach(tpl => {
+                const card = document.createElement('div');
+                card.className = 'template-card' + (tpl.id === activeTemplate ? ' active-template' : '');
+                card.id = `card-tpl-${containerId}-${tpl.id}`;
+
+                // Badge
+                const badge = document.createElement('span');
+                badge.className = 'template-card-badge ' + (tpl.id === activeTemplate ? 'badge-active' : 'badge-tag');
+                badge.textContent = tpl.id === activeTemplate ? '✓ ACTIVE' : tpl.badge;
+                card.appendChild(badge);
+
+                // Mockup
+                const mockup = document.createElement('div');
+                mockup.className = 'template-mockup';
+                const sBar = document.createElement('div');
+                sBar.className = 'mockup-sidebar';
+                if (tpl.id === 'minimal') sBar.style.background = '#e2e8f0';
+                else if (tpl.id === 'futuristic') sBar.style.background = 'rgba(99, 102, 241, 0.25)';
+                else if (tpl.id === 'command-center') sBar.style.background = 'rgba(16, 185, 129, 0.2)';
+                const mArea = document.createElement('div');
+                mArea.className = 'mockup-main';
+                const mHead = document.createElement('div');
+                mHead.className = 'mockup-header';
+                const mContent = document.createElement('div');
+                mContent.className = 'mockup-content';
+                const mBox1 = document.createElement('div');
+                mBox1.className = 'mockup-box';
+                const mBox2 = document.createElement('div');
+                mBox2.className = 'mockup-box';
+                mContent.appendChild(mBox1);
+                mContent.appendChild(mBox2);
+                mArea.appendChild(mHead);
+                mArea.appendChild(mContent);
+                mockup.appendChild(sBar);
+                mockup.appendChild(mArea);
+                card.appendChild(mockup);
+
+                // Info
+                const info = document.createElement('div');
+                const h4 = document.createElement('h4');
+                h4.textContent = tpl.name;
+                h4.style.fontSize = '1rem';
+                h4.style.fontWeight = '700';
+                const p = document.createElement('p');
+                p.textContent = tpl.desc;
+                p.style.fontSize = '0.8rem';
+                p.style.color = 'var(--muted-color)';
+                p.style.marginTop = '0.3rem';
+                p.style.lineHeight = '1.4';
+                info.appendChild(h4);
+                info.appendChild(p);
+                card.appendChild(info);
+
+                // Actions
+                const actions = document.createElement('div');
+                actions.style.display = 'flex';
+                actions.style.gap = '0.6rem';
+                actions.style.marginTop = 'auto';
+
+                const btnPreview = document.createElement('button');
+                btnPreview.className = 'btn-secondary btn-sm';
+                btnPreview.textContent = 'Preview';
+                btnPreview.style.flex = '1';
+                btnPreview.addEventListener('click', () => previewTemplate(tpl.id));
+
+                const btnApply = document.createElement('button');
+                btnApply.className = 'btn-primary btn-sm';
+                btnApply.textContent = tpl.id === activeTemplate ? 'Current' : 'Apply';
+                btnApply.disabled = (tpl.id === activeTemplate);
+                btnApply.style.flex = '1';
+                btnApply.addEventListener('click', () => {
+                    applyTemplate(tpl.id, true);
+                    if (elGalleryModal) closeModalDialog(elGalleryModal);
+                });
+
+                actions.appendChild(btnPreview);
+                actions.appendChild(btnApply);
+                card.appendChild(actions);
+
+                container.appendChild(card);
+            });
+        }
+
+        function applyTemplate(id, save = true) {
+            const tpl = TEMPLATES.find(t => t.id === id);
+            if (!tpl) return;
+
+            activeTemplate = id;
+            previewingTemplate = null;
+
+            document.body.className = 'tpl-' + id;
+            if (elNavActiveLabel) elNavActiveLabel.textContent = tpl.name.replace('AIOS ', '');
+            if (elPreviewBanner) elPreviewBanner.classList.add('hidden');
+
+            if (save) {
+                try {
+                    localStorage.setItem('aios_dashboard_template', id);
+                    fetch('/api/preferences', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ template: id })
+                    }).then(res => {
+                        if (res.ok) showToast(`Theme updated to ${tpl.name}`, 'success');
+                    }).catch(() => {});
+                } catch (e) {}
+            }
+
+            renderGalleryCards('gallery-grid');
+            renderGalleryCards('page-gallery-grid');
+        }
+
+        function previewTemplate(id) {
+            const tpl = TEMPLATES.find(t => t.id === id);
+            if (!tpl) return;
+
+            previewingTemplate = id;
+            document.body.className = 'tpl-' + id;
+            if (elPreviewName) elPreviewName.textContent = tpl.name;
+            if (elPreviewBanner) elPreviewBanner.classList.remove('hidden');
+            if (elGalleryModal) closeModalDialog(elGalleryModal);
+            showToast(`Previewing ${tpl.name} across all pages`, 'info');
+        }
+
+        function cancelPreview() {
+            previewingTemplate = null;
+            document.body.className = 'tpl-' + activeTemplate;
+            if (elPreviewBanner) elPreviewBanner.classList.add('hidden');
+            showToast('Preview cancelled. Restored active theme.', 'info');
+        }
+
+        async function initTemplatePreference() {
+            let saved = null;
+            try {
+                saved = localStorage.getItem('aios_dashboard_template');
+            } catch (e) {}
+
+            try {
+                const res = await fetch('/api/preferences');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.template && TEMPLATES.some(t => t.id === data.template)) {
+                        saved = data.template;
+                    }
+                }
+            } catch (e) {}
+
+            if (saved && TEMPLATES.some(t => t.id === saved)) {
+                applyTemplate(saved, false);
+            } else {
+                applyTemplate('classic', false);
+            }
+        }
+
+        /* --- 3. Multi-Page Client Router (HTML5 History API) --- */
+        const ROUTES = {
+            '/': {
+                id: 'page-overview',
+                title: 'Overview',
+                breadcrumb: 'Overview',
+                load: loadOverviewPage
+            },
+            '/agents': {
+                id: 'page-agents',
+                title: 'AI Agents',
+                breadcrumb: 'AI Agents',
+                load: loadAgentsPage
+            },
+            '/memory': {
+                id: 'page-memory',
+                title: 'Memory Context',
+                breadcrumb: 'Memory Context',
+                load: loadMemoryPage
+            },
+            '/plans': {
+                id: 'page-plans',
+                title: 'Execution Plans',
+                breadcrumb: 'Plans',
+                load: loadPlansPage
+            },
+            '/activity': {
+                id: 'page-activity',
+                title: 'Activity Stream',
+                breadcrumb: 'Activity',
+                load: loadActivityPage
+            },
+            '/security': {
+                id: 'page-security',
+                title: 'Security & Policy',
+                breadcrumb: 'Security',
+                load: loadSecurityPage
+            },
+            '/settings/appearance': {
+                id: 'page-settings-appearance',
+                title: 'Appearance & Themes',
+                breadcrumb: 'Settings / Appearance',
+                load: loadAppearancePage
+            }
+        };
+
+        function navigateTo(path, pushState = true) {
+            const cleanPath = path.replace(/\/+$/, '') || '/';
+            const route = ROUTES[cleanPath] || ROUTES['/'];
+
+            if (pushState && window.location.pathname !== cleanPath) {
+                window.history.pushState(null, '', cleanPath);
+            }
+
+            document.title = `AIOS — ${route.title}`;
+            const elBreadcrumb = document.getElementById('hdr-breadcrumb');
+            const elTitle = document.getElementById('hdr-title');
+            if (elBreadcrumb) elBreadcrumb.textContent = route.breadcrumb;
+            if (elTitle) elTitle.textContent = route.title;
+
+            // Highlight sidebar item and sync aria-current
+            document.querySelectorAll('.nav-links li').forEach(li => {
+                const liPage = li.getAttribute('data-page');
+                const link = li.querySelector('a.nav-item');
+                if (liPage === cleanPath) {
+                    li.classList.add('active');
+                    if (link) link.setAttribute('aria-current', 'page');
+                } else {
+                    li.classList.remove('active');
+                    if (link) link.removeAttribute('aria-current');
+                }
+            });
+
+            // Toggle page-view sections
+            document.querySelectorAll('.page-view').forEach(view => {
+                if (view.id === route.id) {
+                    view.classList.remove('hidden');
+                } else {
+                    view.classList.add('hidden');
+                }
+            });
+
+            // Call page loader
+            if (typeof route.load === 'function') {
+                route.load();
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            navigateTo(window.location.pathname, false);
+        });
+
+        // Intercept navigation link clicks
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a.nav-item');
+            if (link) {
+                const href = link.getAttribute('href');
+                if (href && href.startsWith('/')) {
+                    e.preventDefault();
+                    navigateTo(href, true);
+                }
+            }
+        });
+
+        /* --- 4. Page 1: Overview Controller --- */
+        let isFetchingTelemetry = false;
+        let telemetryPollTimer = null;
+
+        function setSystemConnectionState(isOnline) {
+            const pill = document.getElementById('nav-system-status-pill');
+            const label = document.getElementById('nav-system-status-text');
+            const hudNet = document.getElementById('hud-net');
+            if (pill) {
+                pill.classList.toggle('online', isOnline);
+                pill.classList.toggle('offline', !isOnline);
+            }
+            if (label) label.textContent = isOnline ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE';
+            if (hudNet) {
+                hudNet.textContent = isOnline ? 'ONLINE' : 'OFFLINE';
+                hudNet.style.color = isOnline ? '#38bdf8' : 'var(--danger-color)';
+            }
+        }
+
+        function startTelemetryAutoRefresh() {
+            fetchOverviewTelemetry();
+            if (telemetryPollTimer) clearInterval(telemetryPollTimer);
+            telemetryPollTimer = setInterval(() => {
+                if (!document.hidden) fetchOverviewTelemetry();
+            }, 3000);
+        }
+
+        async function loadOverviewPage() {
+            fetchOverviewTelemetry();
+            fetchOverviewPlans();
+        }
+
+        async function fetchOverviewTelemetry() {
+            if (isFetchingTelemetry) return;
+            isFetchingTelemetry = true;
+            try {
+                const res = await fetch('/api/system/health');
+                if (res.ok) {
+                    const payload = await res.json();
+                    const metrics = (payload && payload.data) ? payload.data : (payload || {});
+                    const cpuVal = metrics.cpu_percent ?? metrics.cpu_usage_percent;
+                    const memVal = metrics.memory_percent ?? metrics.memory_used_percent;
+                    const diskVal = metrics.disk_percent ?? metrics.disk_used_percent;
+                    const cpu = cpuVal !== undefined && cpuVal !== null ? `${cpuVal}%` : 'N/A';
+                    const mem = memVal !== undefined && memVal !== null ? `${memVal}%` : 'N/A';
+                    const disk = diskVal !== undefined && diskVal !== null ? `${diskVal}%` : 'N/A';
+
+                    const ovCpu = document.getElementById('ov-cpu-val');
+                    const ovMem = document.getElementById('ov-mem-val');
+                    const ovDisk = document.getElementById('ov-disk-val');
+                    if (ovCpu) ovCpu.textContent = cpu;
+                    if (ovMem) ovMem.textContent = mem;
+                    if (ovDisk) ovDisk.textContent = disk;
+
+                    const hCpu = document.getElementById('hud-cpu');
+                    const hMem = document.getElementById('hud-mem');
+                    const hDisk = document.getElementById('hud-disk');
+                    if (hCpu) hCpu.textContent = cpu;
+                    if (hMem) hMem.textContent = mem;
+                    if (hDisk) hDisk.textContent = disk;
+                    setSystemConnectionState(true);
+                } else {
+                    setSystemConnectionState(false);
+                }
+            } catch (e) {
+                setSystemConnectionState(false);
+            } finally {
+                isFetchingTelemetry = false;
+            }
+        }
+
+        async function fetchOverviewPlans() {
+            const container = document.getElementById('overview-plans-container');
+            if (!container) return;
+
+            try {
+                const res = await fetch('/api/plans?limit=5');
+                if (!res.ok) throw new Error('Failed to fetch');
+                const plans = await res.json();
+
+                container.textContent = '';
+                if (!plans || plans.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    const icon = document.createElement('div');
+                    icon.className = 'empty-icon';
+                    icon.textContent = '📋';
+                    const title = document.createElement('div');
+                    title.className = 'empty-title';
+                    title.textContent = 'No plans recorded';
+                    const desc = document.createElement('div');
+                    desc.className = 'empty-desc';
+                    desc.textContent = 'Generate a plan using the prompt input above to see execution history.';
+                    empty.appendChild(icon);
+                    empty.appendChild(title);
+                    empty.appendChild(desc);
+                    container.appendChild(empty);
+                    return;
+                }
+
+                plans.forEach(plan => {
+                    const row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.justifyContent = 'space-between';
+                    row.style.alignItems = 'center';
+                    row.style.padding = '0.8rem';
+                    row.style.borderBottom = '1px solid var(--surface-border)';
+
+                    const left = document.createElement('div');
+                    const pId = document.createElement('div');
+                    pId.style.fontWeight = '700';
+                    pId.style.fontSize = '0.85rem';
+                    pId.textContent = plan.objective || plan.plan_id;
+                    const pMeta = document.createElement('div');
+                    pMeta.style.fontSize = '0.75rem';
+                    pMeta.style.color = 'var(--muted-color)';
+                    pMeta.textContent = `${plan.plan_id} • Risk: ${plan.risk_level}`;
+                    left.appendChild(pId);
+                    left.appendChild(pMeta);
+
+                    const right = document.createElement('div');
+                    right.style.display = 'flex';
+                    right.style.alignItems = 'center';
+                    right.style.gap = '0.6rem';
+
+                    const statusBadge = document.createElement('span');
+                    statusBadge.className = `badge ${getStatusBadgeClass(plan.status)}`;
+                    statusBadge.textContent = plan.status;
+                    right.appendChild(statusBadge);
+
+                    const btnInspect = document.createElement('button');
+                    btnInspect.className = 'btn-secondary btn-sm';
+                    btnInspect.textContent = 'Inspect';
+                    btnInspect.addEventListener('click', () => openPlanDrawer(plan.plan_id));
+                    right.appendChild(btnInspect);
+
+                    row.appendChild(left);
+                    row.appendChild(right);
+                    container.appendChild(row);
+                });
+            } catch (e) {
+                container.textContent = '';
+                const errDiv = document.createElement('div');
+                errDiv.className = 'info-panel';
+                errDiv.textContent = 'Unable to load plans right now.';
+                container.appendChild(errDiv);
+            }
+        }
+
+        /* --- 5. Page 2: Agents Controller --- */
+        async function loadAgentsPage() {
+            const grid = document.getElementById('agents-grid');
+            if (!grid) return;
+
+            grid.textContent = '';
+            const loading = document.createElement('div');
+            loading.className = 'empty-state';
+            loading.textContent = 'Loading registered AI agents...';
+            grid.appendChild(loading);
+
+            try {
+                const res = await fetch('/api/agents');
+                if (!res.ok) throw new Error('Failed to load agents');
+                const agents = await res.json();
+
+                grid.textContent = '';
+                if (!agents || agents.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'No agents registered.';
+                    grid.appendChild(empty);
+                    return;
+                }
+
+                agents.forEach(agent => {
+                    const card = document.createElement('div');
+                    card.className = 'agent-card';
+                    card.addEventListener('click', () => openAgentDrawer(agent));
+
+                    const head = document.createElement('div');
+                    head.className = 'agent-card-header';
+                    const titleDiv = document.createElement('div');
+                    const nameH4 = document.createElement('div');
+                    nameH4.className = 'agent-name';
+                    nameH4.textContent = agent.name;
+                    const idDiv = document.createElement('div');
+                    idDiv.className = 'agent-id';
+                    idDiv.textContent = agent.agent_id;
+                    titleDiv.appendChild(nameH4);
+                    titleDiv.appendChild(idDiv);
+
+                    const status = document.createElement('span');
+                    status.className = 'badge badge-low';
+                    status.textContent = 'ACTIVE';
+                    head.appendChild(titleDiv);
+                    head.appendChild(status);
+                    card.appendChild(head);
+
+                    const desc = document.createElement('p');
+                    desc.style.fontSize = '0.85rem';
+                    desc.style.color = 'var(--muted-color)';
+                    desc.style.lineHeight = '1.4';
+                    desc.textContent = agent.description || 'Autonomous agent configured under AIOS.';
+                    card.appendChild(desc);
+
+                    const capsTitle = document.createElement('div');
+                    capsTitle.style.fontSize = '0.75rem';
+                    capsTitle.style.fontWeight = '700';
+                    capsTitle.style.color = 'var(--muted-color)';
+                    capsTitle.textContent = 'CAPABILITIES:';
+                    card.appendChild(capsTitle);
+
+                    const capsList = document.createElement('div');
+                    capsList.className = 'capabilities-list';
+                    (agent.capabilities || []).slice(0, 4).forEach(cap => {
+                        const capBadge = document.createElement('span');
+                        capBadge.className = 'capability-badge';
+                        capBadge.textContent = cap;
+                        capsList.appendChild(capBadge);
+                    });
+                    card.appendChild(capsList);
+
+                    grid.appendChild(card);
+                });
+            } catch (e) {
+                grid.textContent = '';
+                const errDiv = document.createElement('div');
+                errDiv.className = 'empty-state';
+                errDiv.textContent = 'Error connecting to Agent Registry.';
+                grid.appendChild(errDiv);
+            }
+        }
+
+        function openAgentDrawer(agent) {
+            const drawer = document.getElementById('agent-detail-drawer');
+            if (!drawer) return;
+
+            document.getElementById('agent-drawer-name').textContent = agent.name;
+            document.getElementById('agent-drawer-id').textContent = agent.agent_id;
+            document.getElementById('agent-drawer-desc').textContent = agent.description;
+
+            const capsContainer = document.getElementById('agent-drawer-capabilities');
+            capsContainer.textContent = '';
+            (agent.capabilities || []).forEach(cap => {
+                const b = document.createElement('span');
+                b.className = 'capability-badge';
+                b.textContent = cap;
+                capsContainer.appendChild(b);
+            });
+
+            const catsContainer = document.getElementById('agent-drawer-categories');
+            catsContainer.textContent = '';
+            (agent.allowed_task_categories || []).forEach(cat => {
+                const b = document.createElement('span');
+                b.className = 'capability-badge';
+                b.textContent = cat;
+                catsContainer.appendChild(b);
+            });
+
+            openModalDialog(drawer);
+        }
+
+        /* --- 6. Page 3: Memory Controller --- */
+        let currentMemoryType = 'ALL';
+        let currentMemorySearch = '';
+
+        async function loadMemoryPage() {
+            fetchMemoryRecords();
+        }
+
+        async function fetchMemoryRecords() {
+            const tbody = document.getElementById('memory-table-body');
+            if (!tbody) return;
+
+            tbody.textContent = '';
+            const loadingRow = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 6;
+            td.textContent = 'Loading memory context items...';
+            loadingRow.appendChild(td);
+            tbody.appendChild(loadingRow);
+
+            try {
+                let url = '/api/memory?limit=50';
+                if (currentMemorySearch) {
+                    url = `/api/memory/search?query=${encodeURIComponent(currentMemorySearch)}&limit=50`;
+                    if (currentMemoryType !== 'ALL') {
+                        url += `&memory_type=${encodeURIComponent(currentMemoryType)}`;
+                    }
+                }
+
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to load memory');
+                const items = await res.json();
+
+                tbody.textContent = '';
+                const filtered = items.filter(m => {
+                    if (currentMemoryType !== 'ALL' && !currentMemorySearch) {
+                        return m.memory_type === currentMemoryType;
+                    }
+                    return true;
+                });
+
+                if (!filtered || filtered.length === 0) {
+                    const row = document.createElement('tr');
+                    const tdEmpty = document.createElement('td');
+                    tdEmpty.colSpan = 6;
+                    tdEmpty.style.textAlign = 'center';
+                    tdEmpty.style.padding = '2rem';
+                    tdEmpty.textContent = 'No memory records match the selected criteria.';
+                    row.appendChild(tdEmpty);
+                    tbody.appendChild(row);
+                    return;
+                }
+
+                filtered.forEach(m => {
+                    const row = document.createElement('tr');
+
+                    // ID
+                    const tdId = document.createElement('td');
+                    tdId.style.fontFamily = 'var(--font-mono)';
+                    tdId.style.fontSize = '0.8rem';
+                    tdId.textContent = (m.memory_id || '').substring(0, 16);
+                    row.appendChild(tdId);
+
+                    // Type
+                    const tdType = document.createElement('td');
+                    const badge = document.createElement('span');
+                    badge.className = 'badge badge-info';
+                    badge.textContent = m.memory_type || 'episodic';
+                    tdType.appendChild(badge);
+                    row.appendChild(tdType);
+
+                    // Content
+                    const tdContent = document.createElement('td');
+                    tdContent.style.maxWidth = '300px';
+                    tdContent.style.whiteSpace = 'nowrap';
+                    tdContent.style.overflow = 'hidden';
+                    tdContent.style.textOverflow = 'ellipsis';
+                    tdContent.textContent = m.content || '-';
+                    row.appendChild(tdContent);
+
+                    // Source
+                    const tdSource = document.createElement('td');
+                    tdSource.textContent = m.source || 'user';
+                    row.appendChild(tdSource);
+
+                    // Timestamp
+                    const tdTime = document.createElement('td');
+                    tdTime.style.fontSize = '0.8rem';
+                    tdTime.style.color = 'var(--muted-color)';
+                    const memTs = m.timestamp || m.updated_at || m.created_at;
+                    tdTime.textContent = memTs ? new Date(memTs * 1000).toLocaleString() : '-';
+                    row.appendChild(tdTime);
+
+                    // Actions
+                    const tdActions = document.createElement('td');
+                    const btnDel = document.createElement('button');
+                    btnDel.className = 'btn-danger btn-sm';
+                    btnDel.textContent = 'Delete';
+                    btnDel.addEventListener('click', async () => {
+                        if (confirm(`Delete memory item ${m.memory_id}?`)) {
+                            try {
+                                const delRes = await fetch(`/api/memory/${encodeURIComponent(m.memory_id)}`, { method: 'DELETE' });
+                                if (delRes.ok) {
+                                    showToast('Memory item deleted', 'success');
+                                    fetchMemoryRecords();
+                                } else {
+                                    showToast('Failed to delete memory', 'error');
+                                }
+                            } catch (e) {
+                                showToast('Network error deleting memory', 'error');
+                            }
+                        }
+                    });
+                    tdActions.appendChild(btnDel);
+                    row.appendChild(tdActions);
+
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                tbody.textContent = '';
+                const row = document.createElement('tr');
+                const tdErr = document.createElement('td');
+                tdErr.colSpan = 6;
+                tdErr.textContent = 'Error loading memory service.';
+                row.appendChild(tdErr);
+                tbody.appendChild(row);
+            }
+        }
+
+        /* --- 7. Page 4: Plans Controller --- */
+        let currentPlanStatusFilter = 'ALL';
+
+        async function loadPlansPage() {
+            fetchPlans();
+        }
+
+        async function fetchPlans() {
+            const tbody = document.getElementById('plans-table-body');
+            if (!tbody) return;
+
+            tbody.textContent = '';
+            const loadingRow = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 6;
+            td.textContent = 'Loading execution plans...';
+            loadingRow.appendChild(td);
+            tbody.appendChild(loadingRow);
+
+            try {
+                let url = '/api/plans?limit=50';
+                if (currentPlanStatusFilter !== 'ALL') {
+                    url += `&status=${encodeURIComponent(currentPlanStatusFilter)}`;
+                }
+
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to load plans');
+                const plans = await res.json();
+
+                tbody.textContent = '';
+                if (!plans || plans.length === 0) {
+                    const row = document.createElement('tr');
+                    const tdEmpty = document.createElement('td');
+                    tdEmpty.colSpan = 6;
+                    tdEmpty.style.textAlign = 'center';
+                    tdEmpty.style.padding = '2rem';
+                    tdEmpty.textContent = 'No plans found for the selected status filter.';
+                    row.appendChild(tdEmpty);
+                    tbody.appendChild(row);
+                    return;
+                }
+
+                plans.forEach(p => {
+                    const row = document.createElement('tr');
+
+                    // ID
+                    const tdId = document.createElement('td');
+                    tdId.style.fontFamily = 'var(--font-mono)';
+                    tdId.style.fontWeight = '700';
+                    tdId.textContent = p.plan_id;
+                    row.appendChild(tdId);
+
+                    // Objective
+                    const tdObj = document.createElement('td');
+                    tdObj.textContent = p.objective || '-';
+                    row.appendChild(tdObj);
+
+                    // Risk
+                    const tdRisk = document.createElement('td');
+                    const riskBadge = document.createElement('span');
+                    riskBadge.className = `badge badge-${(p.risk_level || 'low').toLowerCase()}`;
+                    riskBadge.textContent = p.risk_level || 'LOW';
+                    tdRisk.appendChild(riskBadge);
+                    row.appendChild(tdRisk);
+
+                    // Status
+                    const tdStatus = document.createElement('td');
+                    const statusBadge = document.createElement('span');
+                    statusBadge.className = `badge ${getStatusBadgeClass(p.status)}`;
+                    statusBadge.textContent = p.status;
+                    tdStatus.appendChild(statusBadge);
+                    row.appendChild(tdStatus);
+
+                    // Created At
+                    const tdCreated = document.createElement('td');
+                    tdCreated.style.fontSize = '0.8rem';
+                    tdCreated.style.color = 'var(--muted-color)';
+                    tdCreated.textContent = p.created_at ? new Date(p.created_at * 1000).toLocaleString() : '-';
+                    row.appendChild(tdCreated);
+
+                    // Actions
+                    const tdAct = document.createElement('td');
+                    const btnInspect = document.createElement('button');
+                    btnInspect.className = 'btn-secondary btn-sm';
+                    btnInspect.textContent = 'Inspect';
+                    btnInspect.addEventListener('click', () => openPlanDrawer(p.plan_id));
+                    tdAct.appendChild(btnInspect);
+                    row.appendChild(tdAct);
+
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                tbody.textContent = '';
+                const row = document.createElement('tr');
+                const tdErr = document.createElement('td');
+                tdErr.colSpan = 6;
+                tdErr.textContent = 'Error connecting to Plan Engine.';
+                row.appendChild(tdErr);
+                tbody.appendChild(row);
+            }
+        }
+
+        function formatStepOutcome(step) {
+            const res = step.result;
+            if (!res) return '';
+            if (res.created_path) return `✓ Created directory: ${res.created_path}`;
+            if (res.written_bytes !== undefined) {
+                const targetPath = step.arguments && step.arguments.path ? ` (${step.arguments.path})` : '';
+                return `✓ Wrote ${res.written_bytes} bytes${targetPath}`;
+            }
+            if (res.quarantine_path) return `✓ Moved to quarantine: ${res.quarantine_path}`;
+            if (res.message) return `✓ ${res.message}`;
+            return `✓ ${JSON.stringify(res)}`;
+        }
+
+        function renderDrawerSteps(stepsContainer, steps) {
+            stepsContainer.textContent = '';
+            (steps || []).forEach(step => {
+                const item = document.createElement('div');
+                item.className = 'step-item';
+
+                const sHead = document.createElement('div');
+                sHead.className = 'step-header';
+                const sTitle = document.createElement('div');
+                sTitle.className = 'step-title';
+                sTitle.textContent = `${step.step_id}: ${step.description}`;
+                const sStatus = document.createElement('span');
+                sStatus.className = `badge ${getStatusBadgeClass(step.status)}`;
+                sStatus.textContent = step.status;
+                sHead.appendChild(sTitle);
+                sHead.appendChild(sStatus);
+                item.appendChild(sHead);
+
+                const sTool = document.createElement('div');
+                sTool.className = 'step-tool';
+                sTool.textContent = `Tool: ${step.tool_name}`;
+                item.appendChild(sTool);
+
+                if (step.arguments && Object.keys(step.arguments).length > 0) {
+                    const sArgs = document.createElement('pre');
+                    sArgs.className = 'step-args';
+                    sArgs.textContent = JSON.stringify(step.arguments, null, 2);
+                    item.appendChild(sArgs);
+                }
+
+                const outcome = formatStepOutcome(step);
+                if (outcome) {
+                    const sRes = document.createElement('div');
+                    sRes.className = 'step-result';
+                    sRes.textContent = outcome;
+                    item.appendChild(sRes);
+                }
+
+                if (step.error) {
+                    const sErr = document.createElement('div');
+                    sErr.style.color = 'var(--error-color)';
+                    sErr.style.fontSize = '0.75rem';
+                    sErr.textContent = `Error: ${step.error}`;
+                    item.appendChild(sErr);
+                }
+
+                stepsContainer.appendChild(item);
+            });
+        }
+
+        function updateDrawerExecutionSummary(liveBox, status, steps, failureInfo) {
+            if (!liveBox) return;
+            const list = steps || [];
+            const succeeded = list.filter(s => s.status === 'SUCCESS');
+            const running = list.find(s => s.status === 'RUNNING');
+
+            if (status === 'RUNNING') {
+                liveBox.style.borderLeft = '4px solid var(--accent-color)';
+                liveBox.style.color = 'var(--text-color)';
+                const detail = running
+                    ? `Running ${running.step_id} (${running.tool_name}): ${running.description}`
+                    : `Executing ${succeeded.length}/${list.length} steps...`;
+                liveBox.textContent = `⚡ In Progress (${succeeded.length}/${list.length} completed) — ${detail}`;
+                liveBox.classList.remove('hidden');
+            } else if (status === 'COMPLETED') {
+                liveBox.style.borderLeft = '4px solid var(--success-color)';
+                liveBox.style.color = '#6ee7b7';
+                const artifacts = succeeded.map(formatStepOutcome).filter(Boolean);
+                const summaryLine = `✅ Verified & Performed: ${succeeded.length}/${list.length} steps completed on disk/system.`;
+                liveBox.textContent = artifacts.length > 0
+                    ? `${summaryLine}\n${artifacts.join('\n')}`
+                    : summaryLine;
+                liveBox.classList.remove('hidden');
+            } else if (status === 'FAILED') {
+                liveBox.style.borderLeft = '4px solid var(--error-color)';
+                liveBox.style.color = '#fca5a5';
+                liveBox.textContent = `❌ Execution Failed (${succeeded.length}/${list.length} succeeded): ${failureInfo || 'See step errors below.'}`;
+                liveBox.classList.remove('hidden');
+            } else {
+                liveBox.classList.add('hidden');
+                liveBox.textContent = '';
+            }
+        }
+
+        async function openPlanDrawer(planId) {
+            const drawer = document.getElementById('plan-detail-drawer');
+            if (!drawer) return;
+
+            document.getElementById('drawer-plan-id').textContent = planId;
+            document.getElementById('drawer-plan-objective').textContent = 'Loading plan details...';
+            const stepsContainer = document.getElementById('drawer-plan-steps');
+            stepsContainer.textContent = '';
+            const liveBox = document.getElementById('drawer-execution-live');
+            if (liveBox) {
+                liveBox.classList.add('hidden');
+                liveBox.textContent = '';
+            }
+
+            try {
+                const res = await fetch(`/api/plan/${encodeURIComponent(planId)}`);
+                if (!res.ok) throw new Error('Plan not found');
+                const plan = await res.json();
+
+                document.getElementById('drawer-plan-objective').textContent = plan.objective || '';
+                const stBadge = document.getElementById('drawer-plan-status');
+                stBadge.className = `badge ${getStatusBadgeClass(plan.status)}`;
+                stBadge.textContent = plan.status;
+
+                const rBadge = document.getElementById('drawer-plan-risk');
+                rBadge.className = `badge badge-${(plan.risk_level || 'low').toLowerCase()}`;
+                rBadge.textContent = plan.risk_level;
+
+                updateDrawerExecutionSummary(liveBox, plan.status, plan.steps, plan.failure_info);
+
+                // Action buttons state
+                const btnApprove = document.getElementById('btn-drawer-approve');
+                const btnReject = document.getElementById('btn-drawer-reject');
+                const btnExecute = document.getElementById('btn-drawer-execute');
+
+                btnApprove.disabled = (plan.status !== 'AWAITING_APPROVAL');
+                btnReject.disabled = (plan.status !== 'AWAITING_APPROVAL' && plan.status !== 'APPROVED');
+                btnExecute.disabled = (plan.status !== 'APPROVED');
+                btnExecute.textContent = 'Execute Plan';
+
+                btnApprove.onclick = async () => {
+                    try {
+                        const aRes = await fetch(`/api/plan/${encodeURIComponent(planId)}/approve`, { method: 'POST' });
+                        if (aRes.ok) {
+                            showToast(`Plan ${planId} approved successfully`, 'success');
+                            openPlanDrawer(planId);
+                            fetchPlans();
+                            fetchOverviewPlans();
+                        } else {
+                            const err = await aRes.json();
+                            showToast(err.detail?.error || 'Failed to approve plan', 'error');
+                        }
+                    } catch (e) { showToast('Approval request failed', 'error'); }
+                };
+
+                btnReject.onclick = async () => {
+                    try {
+                        const rRes = await fetch(`/api/plan/${encodeURIComponent(planId)}/reject`, { method: 'POST' });
+                        if (rRes.ok) {
+                            showToast(`Plan ${planId} rejected`, 'info');
+                            openPlanDrawer(planId);
+                            fetchPlans();
+                            fetchOverviewPlans();
+                        } else {
+                            const err = await rRes.json();
+                            showToast(err.detail?.error || 'Failed to reject plan', 'error');
+                        }
+                    } catch (e) { showToast('Rejection request failed', 'error'); }
+                };
+
+                btnExecute.onclick = async () => {
+                    let pollTimer = null;
+                    try {
+                        btnExecute.disabled = true;
+                        btnReject.disabled = true;
+                        btnExecute.textContent = '⏳ Executing...';
+                        stBadge.className = `badge ${getStatusBadgeClass('RUNNING')}`;
+                        stBadge.textContent = 'RUNNING';
+                        updateDrawerExecutionSummary(liveBox, 'RUNNING', plan.steps, null);
+                        showToast(`Executing plan ${planId}...`, 'info');
+
+                        pollTimer = setInterval(async () => {
+                            try {
+                                const sRes = await fetch(`/api/plan/${encodeURIComponent(planId)}/status`);
+                                if (!sRes.ok) return;
+                                const sData = await sRes.json();
+                                const stepStates = {};
+                                (sData.steps || []).forEach(st => { stepStates[st.step_id] = st; });
+                                const liveSteps = (plan.steps || []).map(st => stepStates[st.step_id] ? { ...st, ...stepStates[st.step_id] } : st);
+                                updateDrawerExecutionSummary(liveBox, sData.plan_status || 'RUNNING', liveSteps, sData.failure_info);
+                                renderDrawerSteps(stepsContainer, liveSteps);
+                            } catch (err) {}
+                        }, 350);
+
+                        const xRes = await fetch(`/api/plan/${encodeURIComponent(planId)}/execute`, { method: 'POST' });
+                        clearInterval(pollTimer);
+                        pollTimer = null;
+
+                        if (xRes.ok) {
+                            showToast(`Plan ${planId} executed and verified`, 'success');
+                        } else {
+                            const err = await xRes.json();
+                            showToast(err.detail?.error || 'Plan execution failed', 'error');
+                        }
+                        await openPlanDrawer(planId);
+                        fetchPlans();
+                        fetchOverviewPlans();
+                    } catch (e) {
+                        if (pollTimer) clearInterval(pollTimer);
+                        btnExecute.textContent = 'Execute Plan';
+                        showToast('Execution request failed', 'error');
+                    }
+                };
+
+                // Render steps safely
+                renderDrawerSteps(stepsContainer, plan.steps);
+
+                openModalDialog(drawer);
+            } catch (e) {
+                showToast('Failed to load plan details', 'error');
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'COMPLETED': return 'badge-low';
+                case 'APPROVED': return 'badge-info';
+                case 'AWAITING_APPROVAL': return 'badge-med';
+                case 'FAILED': return 'badge-high';
+                case 'CANCELLED': return 'badge-neutral';
+                default: return 'badge-neutral';
+            }
+        }
+
+        /* --- 8. Page 5: Activity Controller --- */
+        let currentActivityFilter = 'ALL';
+
+        async function loadActivityPage() {
+            fetchActivityEvents();
+        }
+
+        async function fetchActivityEvents() {
+            const tbody = document.getElementById('activity-table-body');
+            if (!tbody) return;
+
+            tbody.textContent = '';
+            const loadingRow = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 4;
+            td.textContent = 'Loading activity event stream...';
+            loadingRow.appendChild(td);
+            tbody.appendChild(loadingRow);
+
+            try {
+                let url = '/api/events?limit=50';
+                if (currentActivityFilter !== 'ALL') {
+                    url += `&event_type=${encodeURIComponent(currentActivityFilter)}`;
+                }
+
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to load activity');
+                const events = await res.json();
+
+                tbody.textContent = '';
+                if (!events || events.length === 0) {
+                    const row = document.createElement('tr');
+                    const tdEmpty = document.createElement('td');
+                    tdEmpty.colSpan = 4;
+                    tdEmpty.style.textAlign = 'center';
+                    tdEmpty.style.padding = '2rem';
+                    tdEmpty.textContent = 'No events match the selected activity filter.';
+                    row.appendChild(tdEmpty);
+                    tbody.appendChild(row);
+                    return;
+                }
+
+                events.forEach(evt => {
+                    const row = document.createElement('tr');
+
+                    // ID
+                    const tdId = document.createElement('td');
+                    tdId.style.fontFamily = 'var(--font-mono)';
+                    tdId.style.fontSize = '0.75rem';
+                    tdId.textContent = evt.event_id;
+                    row.appendChild(tdId);
+
+                    // Type
+                    const tdType = document.createElement('td');
+                    const badge = document.createElement('span');
+                    badge.className = 'badge badge-info';
+                    badge.textContent = evt.event_type;
+                    tdType.appendChild(badge);
+                    row.appendChild(tdType);
+
+                    // Time
+                    const tdTime = document.createElement('td');
+                    tdTime.style.fontSize = '0.8rem';
+                    tdTime.style.color = 'var(--muted-color)';
+                    tdTime.textContent = evt.timestamp ? new Date(evt.timestamp * 1000).toLocaleString() : '-';
+                    row.appendChild(tdTime);
+
+                    // Metadata
+                    const tdMeta = document.createElement('td');
+                    tdMeta.style.fontFamily = 'var(--font-mono)';
+                    tdMeta.style.fontSize = '0.75rem';
+                    tdMeta.style.maxWidth = '400px';
+                    tdMeta.style.overflowX = 'auto';
+                    tdMeta.textContent = evt.sanitized_metadata || '{}';
+                    row.appendChild(tdMeta);
+
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                tbody.textContent = '';
+                const row = document.createElement('tr');
+                const tdErr = document.createElement('td');
+                tdErr.colSpan = 4;
+                tdErr.textContent = 'Error connecting to Activity Stream.';
+                row.appendChild(tdErr);
+                tbody.appendChild(row);
+            }
+        }
+
+        /* --- 9. Page 6: Security Controller --- */
+        async function loadSecurityPage() {
+            try {
+                const res = await fetch('/api/security/status');
+                if (!res.ok) throw new Error('Failed to load security status');
+                const data = await res.json();
+
+                const maxR = document.getElementById('sec-max-risk');
+                const appGate = document.getElementById('sec-approval-gate');
+                const cont = document.getElementById('sec-containment');
+                const tCount = document.getElementById('sec-tools-count');
+
+                if (maxR) maxR.textContent = data.max_allowed_risk || 'HIGH';
+                if (appGate) appGate.textContent = data.require_user_approval ? 'ENFORCED' : 'OPTIONAL';
+                if (cont) cont.textContent = `JAILED (${data.workspace_name})`;
+                if (tCount) tCount.textContent = `${data.monitored_tools_count} TOOLS`;
+
+                // Render tools table
+                const toolsTable = document.getElementById('security-tools-table');
+                if (toolsTable) {
+                    toolsTable.textContent = '';
+                    (data.tools || []).forEach(tool => {
+                        const row = document.createElement('tr');
+                        const tdName = document.createElement('td');
+                        tdName.style.fontFamily = 'var(--font-mono)';
+                        tdName.style.fontWeight = '600';
+                        tdName.textContent = tool.name;
+
+                        const tdRisk = document.createElement('td');
+                        const rBadge = document.createElement('span');
+                        rBadge.className = `badge badge-${(tool.risk_level || 'low').toLowerCase()}`;
+                        rBadge.textContent = tool.risk_level;
+                        tdRisk.appendChild(rBadge);
+
+                        const tdApp = document.createElement('td');
+                        tdApp.textContent = tool.requires_approval ? 'Yes (Strict)' : 'No';
+
+                        const tdMut = document.createElement('td');
+                        tdMut.textContent = (tool.read_only === false || tool.risk_level !== 'LOW') ? 'State Mutating' : 'Read-Only';
+
+                        row.appendChild(tdName);
+                        row.appendChild(tdRisk);
+                        row.appendChild(tdApp);
+                        row.appendChild(tdMut);
+                        toolsTable.appendChild(row);
+                    });
+                }
+
+                // Render security audit table
+                const auditTable = document.getElementById('security-audit-table');
+                if (auditTable) {
+                    auditTable.textContent = '';
+                    const secEvents = data.recent_security_events || [];
+                    if (secEvents.length === 0) {
+                        const row = document.createElement('tr');
+                        const tdEmpty = document.createElement('td');
+                        tdEmpty.colSpan = 4;
+                        tdEmpty.style.textAlign = 'center';
+                        tdEmpty.textContent = 'No security violations or audit incidents detected.';
+                        row.appendChild(tdEmpty);
+                        auditTable.appendChild(row);
+                    } else {
+                        secEvents.forEach(evt => {
+                            const row = document.createElement('tr');
+                            const tdId = document.createElement('td');
+                            tdId.style.fontFamily = 'var(--font-mono)';
+                            tdId.textContent = evt.event_id;
+
+                            const tdType = document.createElement('td');
+                            const b = document.createElement('span');
+                            b.className = 'badge badge-med';
+                            b.textContent = evt.event_type;
+                            tdType.appendChild(b);
+
+                            const tdTime = document.createElement('td');
+                            tdTime.textContent = evt.timestamp ? new Date(evt.timestamp * 1000).toLocaleString() : '-';
+
+                            const tdMeta = document.createElement('td');
+                            tdMeta.style.fontFamily = 'var(--font-mono)';
+                            tdMeta.textContent = evt.sanitized_metadata || '-';
+
+                            row.appendChild(tdId);
+                            row.appendChild(tdType);
+                            row.appendChild(tdTime);
+                            row.appendChild(tdMeta);
+                            auditTable.appendChild(row);
+                        });
+                    }
+                }
+            } catch (e) {
+                showToast('Failed to load security status', 'error');
+            }
+        }
+
+        /* --- 10. Page 7: Appearance Controller --- */
+        async function loadAppearancePage() {
+            renderGalleryCards('page-gallery-grid');
+        }
+
+        /* --- 11. Global Event Wiring & Startup --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Themes
+            initTemplatePreference();
+
+            // Setup Quick Nav Pill & Gallery Modal
+            document.getElementById('btn-open-templates-nav').addEventListener('click', () => {
+                renderGalleryCards('gallery-grid');
+                openModalDialog(elGalleryModal);
+            });
+            document.getElementById('btn-close-gallery').addEventListener('click', () => closeModalDialog(elGalleryModal));
+            document.getElementById('btn-close-gallery-footer').addEventListener('click', () => closeModalDialog(elGalleryModal));
+            document.getElementById('btn-reset-default').addEventListener('click', () => {
+                applyTemplate('classic', true);
+                closeModalDialog(elGalleryModal);
+            });
+            document.getElementById('btn-page-reset-theme').addEventListener('click', () => {
+                applyTemplate('classic', true);
+            });
+
+            // Preview banner buttons
+            document.getElementById('btn-preview-apply').addEventListener('click', () => {
+                if (previewingTemplate) applyTemplate(previewingTemplate, true);
+            });
+            document.getElementById('btn-preview-cancel').addEventListener('click', cancelPreview);
+
+            // Plan Inspector Close
+            document.getElementById('btn-close-plan-drawer').addEventListener('click', () => {
+                closeModalDialog(document.getElementById('plan-detail-drawer'));
+            });
+
+            // Agent Inspector Close
+            document.getElementById('btn-close-agent-drawer').addEventListener('click', () => {
+                closeModalDialog(document.getElementById('agent-detail-drawer'));
+            });
+            document.getElementById('btn-close-agent-drawer-btn').addEventListener('click', () => {
+                closeModalDialog(document.getElementById('agent-detail-drawer'));
+            });
+
+            // Memory Modal Controls
+            document.getElementById('btn-open-new-memory').addEventListener('click', () => {
+                openModalDialog(document.getElementById('memory-create-modal'));
+            });
+            document.getElementById('btn-close-memory-modal').addEventListener('click', () => {
+                closeModalDialog(document.getElementById('memory-create-modal'));
+            });
+            document.getElementById('btn-cancel-memory').addEventListener('click', () => {
+                closeModalDialog(document.getElementById('memory-create-modal'));
+            });
+            document.querySelectorAll('.drawer-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) closeModalDialog(overlay);
+                });
+            });
+            document.getElementById('btn-save-memory').addEventListener('click', async () => {
+                const type = document.getElementById('new-memory-type').value;
+                const content = document.getElementById('new-memory-content').value.trim();
+                if (!content) {
+                    showToast('Please provide memory content', 'error');
+                    return;
+                }
+                try {
+                    const res = await fetch('/api/memory', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            memory_type: type,
+                            content: content,
+                            source: 'USER_PROVIDED'
+                        })
+                    });
+                    if (res.ok) {
+                        showToast('Memory record saved successfully', 'success');
+                        document.getElementById('new-memory-content').value = '';
+                        closeModalDialog(document.getElementById('memory-create-modal'));
+                        fetchMemoryRecords();
+                    } else {
+                        showToast('Failed to save memory', 'error');
+                    }
+                } catch (e) {
+                    showToast('Network error saving memory', 'error');
+                }
+            });
+
+            function bindFilterPills(containerSelector, attrName, onSelect) {
+                const pills = document.querySelectorAll(`${containerSelector} .filter-pill`);
+                pills.forEach(pill => {
+                    pill.setAttribute('aria-pressed', pill.classList.contains('active') ? 'true' : 'false');
+                    pill.addEventListener('click', () => {
+                        pills.forEach(p => {
+                            p.classList.remove('active');
+                            p.setAttribute('aria-pressed', 'false');
+                        });
+                        pill.classList.add('active');
+                        pill.setAttribute('aria-pressed', 'true');
+                        onSelect(pill.getAttribute(attrName));
+                    });
+                });
+            }
+
+            bindFilterPills('#memory-type-filters', 'data-type', (val) => {
+                currentMemoryType = val;
+                fetchMemoryRecords();
+            });
+
+            // Memory search input with debounce
+            let memSearchTimeout = null;
+            document.getElementById('memory-search-input').addEventListener('input', (e) => {
+                clearTimeout(memSearchTimeout);
+                memSearchTimeout = setTimeout(() => {
+                    currentMemorySearch = e.target.value.trim();
+                    fetchMemoryRecords();
+                }, 300);
+            });
+
+            bindFilterPills('#plan-status-filters', 'data-status', (val) => {
+                currentPlanStatusFilter = val;
+                fetchPlans();
+            });
+
+            bindFilterPills('#activity-type-filters', 'data-event', (val) => {
+                currentActivityFilter = val;
+                fetchActivityEvents();
+            });
+
+            // Refresh buttons
+            document.getElementById('btn-refresh-agents').addEventListener('click', loadAgentsPage);
+            document.getElementById('btn-refresh-plans').addEventListener('click', fetchPlans);
+            document.getElementById('btn-refresh-activity').addEventListener('click', fetchActivityEvents);
+            document.getElementById('btn-refresh-overview-telemetry').addEventListener('click', fetchOverviewTelemetry);
+
+            // Task submission from Overview
+            document.getElementById('btn-submit-task').addEventListener('click', async () => {
+                const queryInput = document.getElementById('query-input');
+                const query = queryInput.value.trim();
+                if (!query) {
+                    showToast('Please enter an objective or task description', 'error');
+                    return;
+                }
+                const btn = document.getElementById('btn-submit-task');
+                btn.disabled = true;
+                showToast('Synthesizing task plan...', 'info');
+
+                try {
+                    const res = await fetch('/api/tasks', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: query })
+                    });
+                    if (res.ok) {
+                        const task = await res.json();
+                        showToast(`Task ${task.task_id} generated (${task.status})`, 'success');
+                        queryInput.value = '';
+                        fetchOverviewPlans();
+                        const resultBox = document.getElementById('overview-task-result');
+                        const resultMeta = document.getElementById('overview-task-result-meta');
+                        const resultBody = document.getElementById('overview-task-result-body');
+                        const responseText = task.final_result && task.final_result.response;
+                        if (resultBox && resultMeta && resultBody) {
+                            if (responseText) {
+                                resultMeta.textContent = `${task.task_id} • ${task.intent_type} • ${task.status}`;
+                                resultBody.textContent = responseText;
+                                resultBox.classList.remove('hidden');
+                            } else {
+                                resultBox.classList.add('hidden');
+                            }
+                        }
+                        if (task.plan_id) openPlanDrawer(task.plan_id);
+                    } else {
+                        const err = await res.json();
+                        showToast(err.detail?.error || 'Task creation failed', 'error');
+                    }
+                } catch (e) {
+                    showToast('Network error generating task', 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // Workspace Quick Actions
+            document.getElementById('qa-calc').addEventListener('click', () => {
+                const q = document.getElementById('query-input');
+                if (q) {
+                    q.value = 'Create a project called CalculatorDemo';
+                    q.focus();
+                }
+            });
+            document.getElementById('qa-telemetry').addEventListener('click', fetchOverviewTelemetry);
+            document.getElementById('qa-services').addEventListener('click', () => {
+                navigateTo('/security');
+            });
+            document.getElementById('qa-activity').addEventListener('click', () => {
+                navigateTo('/activity');
+            });
+
+            // Initial Route Activation based on window.location.pathname
+            navigateTo(window.location.pathname, false);
+            startTelemetryAutoRefresh();
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) fetchOverviewTelemetry();
+            });
+        });
+    </script>
+</body>
+</html>
